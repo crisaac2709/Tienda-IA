@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detección de Productos en Tiempo Real</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-white min-h-screen flex items-center justify-center">
+    <div class="container mx-auto p-4">
+        <h1 class="text-4xl font-bold text-center text-blue-500 mb-6">Detección de Productos en Tiempo Real</h1>
+        <p class="text-center text-blue-500 mb-8">Apunta la cámara hacia el producto para empezar la detección.</p>
+
+        <div class="flex flex-col md:flex-row gap-8">
+            <!-- Sección de la cámara -->
+            <div class="flex-1">
+                <div class="border-4 border-white rounded-lg overflow-hidden shadow-lg">
+                    <img src="{{ url_for('productos.video_feed_productos') }}" alt="Video de detección de productos" class="w-full">
+                </div>
+                <div class="flex justify-center mt-4">  
+                    <button id="btnAddToCart" onclick="addToCart()" class="bg-green-500 text-white font-bold py-2 px-6 rounded-lg mr-2 disabled:opacity-50" disabled>Añadir al Carrito</button>
+                    <button onclick="avanzarPago()" class="bg-blue-500 text-white font-bold py-2 px-6 rounded-lg mr-2">Avanzar con Pago</button>
+                    <a href="{{ url_for('welcome') }}" class="bg-red-500 text-white font-bold py-2 px-6 rounded-lg">
+                        Volver a Inicio
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sección de productos detectados -->
+            <div class="w-full md:w-1/3 bg-white rounded-lg p-4 shadow-lg">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Carrito de Compras</h2>
+                <ul id="carrito-list" class="space-y-2">
+                    <!-- Los productos añadidos al carrito se mostrarán aquí -->
+                </ul>
+                <div class="mt-4 border-t pt-4">
+                    <p class="text-lg font-semibold text-gray-800">Total: $<span id="total-amount">0.00</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let productoActual = null;
+let totalAmount = 0;
+let contadorID = 0;  // Contador para IDs únicos de productos en el carrito
+let carritoItems = [];  // Array para almacenar los productos en el carrito
+
+// Función para actualizar el producto detectado
+function obtenerUltimoProducto() {
+    fetch("{{ url_for('productos.get_last_product') }}")
+        .then(response => response.json())
+        .then(data => {
+            productoActual = data.producto;
+            const botonCarrito = document.getElementById("btnAddToCart");
+            if (productoActual && productoActual.nombre) {
+                botonCarrito.innerText = `Añadir ${productoActual.nombre} al Carrito`;
+                botonCarrito.disabled = false;
+            } else {
+                botonCarrito.innerText = "Esperando detección...";
+                botonCarrito.disabled = true;
+            }
+        })
+        .catch(error => console.error("Error:", error));
+}
+
+// Función para añadir el producto detectado al carrito
+function addToCart() {
+    if (productoActual && productoActual.nombre) {
+        const uniqueId = `producto-${contadorID++}`;  // Generar un ID único usando el contador
+        productoActual.id = uniqueId;  // Asignar el ID al producto actual
+
+        // Agregar el producto al array local del carrito
+        carritoItems.push({ ...productoActual });
+
+        fetch("{{ url_for('productos.add_to_cart') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ producto: productoActual })
+        })
+        .then(response => response.json())
+        .then(data => {
+            const carritoList = document.getElementById("carrito-list");
+
+            const listItem = document.createElement("li");
+            listItem.className = "flex justify-between items-center p-2 bg-gray-100 rounded-lg shadow";
+            listItem.setAttribute("data-id", uniqueId);  // Usar el `uniqueId` como atributo para referencia
+
+            listItem.textContent = productoActual.nombre;
+
+            const priceSpan = document.createElement("span");
+            priceSpan.className = "text-gray-700 font-semibold";
+            priceSpan.textContent = `$${productoActual.precio.toFixed(2)}`;
+            listItem.appendChild(priceSpan);
+
+            // Botón de eliminar
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "bg-red-500 text-white py-1 px-3 rounded-full hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300 ml-4";
+            deleteButton.textContent = "Eliminar";
+            deleteButton.onclick = () => removeFromCart(uniqueId);  // Enviar `uniqueId` en `removeFromCart`
+            listItem.appendChild(deleteButton);
+
+            carritoList.appendChild(listItem);
+
+            // Actualizar totalAmount
+            actualizarTotal();
+        })
+        .catch(error => console.error("Error:", error));
+    }
+}
+
+// Función para actualizar el total al añadir o eliminar un producto
+function actualizarTotal() {
+    totalAmount = carritoItems.reduce((acc, item) => acc + item.precio, 0);
+    document.getElementById("total-amount").innerText = totalAmount.toFixed(2);
+}
+
+// Función para eliminar un producto del carrito en frontend y backend
+function removeFromCart(productId) {
+    // Eliminar el producto del array local `carritoItems`
+    carritoItems = carritoItems.filter(item => item.id !== productId);
+    
+    // Actualizar visualmente el carrito
+    const listItem = document.querySelector(`li[data-id="${productId}"]`);
+    if (listItem) {
+        listItem.remove();
+    }
+
+    // Actualizar el total
+    actualizarTotal();
+
+    // Enviar solicitud al backend para eliminar el producto de la sesión usando el ID único
+    fetch("{{ url_for('productos.remove_from_cart') }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ producto_id: productId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            console.log("Producto eliminado del carrito en el backend", data);
+        } else {
+            console.error("Error al eliminar el producto del backend:", data.error);
+        }
+    })
+    .catch(error => {
+        console.error("Error eliminando el producto del backend:", error);
+    });
+}
+
+// Actualizar el producto detectado cada segundo
+setInterval(obtenerUltimoProducto, 1000);
+
+function avanzarPago() {
+    window.location.href = "{{ url_for('billetes.detect_billetes') }}";
+}
+
+    </script>
+</body>
+</html>

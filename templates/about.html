@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Supermarket</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#1e3a8a',
+                        'secondary': '#60a5fa',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-blue-50">
+    
+
+    <!-- Navegación -->
+    <nav class="bg-white py-4 px-6 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="text-primary font-extrabold text-2xl">TIENDA IA</div>
+            
+            <!-- Enlaces de navegación -->
+            <div class="hidden md:flex space-x-8">
+                <a href="{{ url_for('welcome')}}" class="text-primary font-medium hover:text-secondary hover:underline transition duration-200">HOME</a>
+                <a href="{{ url_for('about')}}" class="text-primary font-medium hover:text-secondary hover:underline transition duration-200">ABOUT US</a>
+                <a href="{{ url_for('productos.detect_productos') }}" class="text-primary font-medium hover:text-secondary hover:underline transition duration-200">COMPRAR</a>
+                <a href="{{ url_for('contacto')}}" class="text-primary font-medium hover:text-secondary hover:underline transition duration-200">CONTACT US</a>
+            </div>
+            
+            <!-- Información del usuario y botón de cerrar sesión -->
+            <div class="flex items-center space-x-4">
+                <span class="font-semibold custom-font">Bienvenido, {{ session['nombre_completo'] }}</span>
+                <!-- Botón para ver el historial de compras -->
+                <a href="{{ url_for('compras.purchase_history') }}" class="inline-block bg-blue-500 text-white font-bold py-2 px-6 rounded-full shadow hover:bg-blue-700 hover:shadow-lg transition duration-300 text-lg">
+                    Ver Historial de Compras
+                </a>
+                <a href="{{ url_for('auth.logout') }}" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-full shadow-md hover:shadow-lg transition duration-300 text-lg">
+                    Cerrar sesión
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido principal -->
+    <main class="container mx-auto px-6 py-12">
+        <h1 class="text-4xl font-bold text-primary mb-8">About Us</h1>
+        
+        <div class="grid md:grid-cols-2 gap-12">
+            <div>
+                <img src="{{ url_for('static', filename='images/programadores.jpg') }}" 
+                     alt="Our Team" 
+                     class="w-full rounded-lg shadow-lg"
+                     onerror="this.src='https://via.placeholder.com/600x400?text=Our+Team'">
+            </div>
+            <div>
+                <h2 class="text-2xl font-semibold text-primary mb-4">Our Story</h2>
+                <p class="text-gray-700 mb-4">
+                    Founded in 2005, our supermarket has been serving the community with fresh, high-quality products for over 15 years. We started as a small family-owned store and have grown into a beloved local chain, always maintaining our commitment to excellent service and community values.
+                </p>
+                <p class="text-gray-700 mb-4">
+                    Our mission is to provide our customers with the best shopping experience possible, offering a wide range of products at competitive prices while supporting local producers and sustainable practices.
+                </p>
+                <h3 class="text-xl font-semibold text-primary mb-2">Our Values</h3>
+                <ul class="list-disc list-inside text-gray-700 mb-4">
+                    <li>Quality and freshness in every product</li>
+                    <li>Exceptional customer service</li>
+                    <li>Support for local communities</li>
+                    <li>Commitment to sustainability</li>
+                    <li>Innovation in shopping experience</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-8">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-wrap justify-between">
+                <div class="w-full md:w-1/4 mb-6 md:mb-0">
+                    <h3 class="text-xl font-semibold mb-2">Supermarket</h3>
+                    <p class="text-sm">Providing quality products since 2005</p>
+                </div>
+                <div class="w-full md:w-1/4 mb-6 md:mb-0">
+                    <h3 class="text-xl font-semibold mb-2">Quick Links</h3>
+                    <ul class="text-sm">
+                        <li><a href="{{ url_for('welcome') }}" class="hover:text-secondary">Home</a></li>
+                        <li><a href="{{ url_for('about') }}" class="hover:text-secondary">About Us</a></li>
+                        <li><a href="{{ url_for('productos.detect_productos') }}" class="hover:text-secondary">COMPRAR</a></li>
+                        <li><a href="{{ url_for('contacto') }}" class="hover:text-secondary">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="w-full md:w-1/4 mb-6 md:mb-0">
+                    <h3 class="text-xl font-semibold mb-2">Contact</h3>
+                    <p class="text-sm">123 Supermarket St.<br>City, State 12345<br>Phone: (123) 456-7890<br>Email: info@supermarket.com</p>
+                </div>
+                <div class="w-full md:w-1/4">
+                    <h3 class="text-xl font-semibold mb-2">Follow Us</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="hover:text-secondary"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="hover:text-secondary"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="hover:text-secondary"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-sm text-center">
+                &copy; 2024 Supermarket. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

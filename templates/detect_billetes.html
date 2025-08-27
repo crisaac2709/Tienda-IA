@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detección de Billetes</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        /* Estilo para aumentar el tamaño de la cámara */
+        #video-feed {
+            width: 100%; /* Ajusta el ancho al 100% del contenedor */
+            height: 600px; /* Ajusta la altura según lo que necesites */
+            object-fit: cover; /* Asegura que la imagen cubra el contenedor */
+        }
+    </style>
+    <script>
+        function actualizarTotalBilletes() {
+            fetch('/billetes/get_total_billetes')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("total-billetes").textContent = `$${data.total_billetes.toFixed(2)}`;
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        // Actualiza el total de billetes detectados cada 2 segundos
+        setInterval(actualizarTotalBilletes, 2000);
+    </script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+    <div class="container mx-auto p-6">
+        <h1 class="text-4xl font-bold text-center text-gray-800 mb-8">Detección de Billetes</h1>
+        <p class="text-center text-gray-600 mb-6">Apunta la cámara hacia el billete para identificar su denominación.</p>
+        
+        <div class="flex justify-center">
+            <div class="border-4 border-gray-300 rounded-lg overflow-hidden shadow-lg mb-6">
+                <img id="video-feed" src="{{ url_for('billetes.video_feed_billetes') }}" alt="Video de detección de billetes" class="w-full">
+            </div>
+        </div>
+
+        <div class="text-center">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">Total Billetes Detectados: <span id="total-billetes">$0.00</span></h2>
+            <a href="{{ url_for('compras.save_purchase') }}" class="bg-blue-500 hover:bg-blue-500 text-white font-bold py-2 px-6 rounded-lg transition duration-200">Avanzar con Pago</a>
+            <a href="{{ url_for('welcome') }}" class="bg-red-500 text-white font-bold py-2 px-6 rounded-lg">
+                Volver a Inicio
+            </a>
+        </div>
+    </div>
+</body>
+</html>
